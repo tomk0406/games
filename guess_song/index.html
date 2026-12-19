@@ -14,7 +14,7 @@
 <title>華語金曲估歌大賽 · 多人房間版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
-<script src="assets/peerjs.min.js?v=20261218-categories"></script>
+<script src="assets/peerjs.min.js?v=20261219-3"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#070b1d;--panel:#111936;--panel2:#18224a;--line:#2c3a73;--ink:#fff;--dim:#aebadd;--gold:#ffd166;--red:#e63946;--green:#06d6a0;--blue:#4cc9f0}
@@ -229,7 +229,7 @@ body.compact-sound #sound-btn{padding:8px 11px;min-height:40px;font-size:14px}
 }
 #cat-card{width:min(520px,100%)}
 #cat-who{color:var(--dim);font-size:13px}
-#cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#cat-grid,#era-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .cat-btn{background:var(--panel2);border:2px solid var(--gold);color:var(--ink);border-radius:10px;padding:9px 10px;font-size:15px;font-weight:900;min-height:46px;text-align:left}
 .cat-btn .n{color:var(--gold);font-size:13px}
 .cat-btn.off{border-color:var(--line);color:var(--dim);opacity:.55}
@@ -238,7 +238,7 @@ body.compact-sound #sound-btn{padding:8px 11px;min-height:40px;font-size:14px}
 #cat-pool{margin-top:9px;color:var(--gold)}
 #cat-pool.bad{color:#ffb3ba}
 @media (orientation:landscape) and (max-height:560px){
- #cat-grid{grid-template-columns:repeat(3,1fr);gap:5px}
+ #cat-grid,#era-grid{grid-template-columns:repeat(3,1fr);gap:5px}
  .cat-btn{padding:5px 8px;min-height:34px;font-size:13px}
  #cat-card{width:min(760px,100%)}
 }
@@ -249,7 +249,7 @@ body.compact-sound #sound-btn{padding:8px 11px;min-height:40px;font-size:14px}
  <section class="screen center on" id="home">
   <div class="kicker">1956 首歌 · 4417 片段 · 11 個類別任揀</div>
   <h1>華語金曲<span class="gold">估歌</span>大賽</h1>
-  <p class="sub">搶答後出 10 個選擇，其中一個係「以上皆非，換另一批」。</p>
+  <p class="sub">搶答後出 10 個選擇，答案一定喺入面，10 秒內揀啱。</p>
   <div class="err" id="home-err"></div>
   <div class="card">
    <h2>開房（房主）</h2>
@@ -268,7 +268,7 @@ body.compact-sound #sound-btn{padding:8px 11px;min-height:40px;font-size:14px}
    <button class="big-btn btn-green" id="join-btn">入房間</button>
   </div>
   <p class="hint" id="failed-home"></p>
-  <p class="hint">版本 2026-12-19.2 · 1956 首歌 · 4417 片段</p>
+  <p class="hint">版本 2026-12-19.3 十選項年代版 · 1956 首歌 · 4417 片段</p>
  </section>
 
  <section class="screen center" id="lobby">
@@ -282,12 +282,14 @@ body.compact-sound #sound-btn{padding:8px 11px;min-height:40px;font-size:14px}
    <div class="seg" id="lobby-count-seg"></div>
    <h2>類別設定 <span id="cat-who"></span></h2>
    <div id="cat-grid"></div>
+    <h2>年代設定 <span id="era-who"></span></h2>
+    <div id="era-grid"></div>
    <p class="hint" id="cat-pool" aria-live="polite"></p>
   </div>
   <button class="big-btn" id="spectator-btn" style="width:min(520px,100%);display:none;background:var(--panel2);border:2px solid var(--line)">👁 做旁觀者（只播歌）</button>
   <button class="big-btn btn-green" id="start-btn" style="width:min(520px,100%);display:none">開始遊戲</button>
   <p class="hint" id="lobby-hint"></p>
-  <p class="hint">版本 2026-12-19.2</p>
+  <p class="hint">版本 2026-12-19.3 十選項年代版</p>
   <p class="hint" id="failed-lobby"></p>
   <p class="warn" id="host-warn" style="display:none">⚠ 房主唔好閂呢頁。</p>
   <button class="big-btn" id="leave-btn" style="width:min(520px,100%);background:var(--panel2);border:2px solid var(--line)">離開房間</button>
@@ -307,7 +309,7 @@ body.compact-sound #sound-btn{padding:8px 11px;min-height:40px;font-size:14px}
   <div id="mid">
    <div id="buzz-col">
     <button id="buzz-btn" disabled>搶答</button>
-    <div id="buzz-note">搶答後出 10 個選擇，其中一個係「以上皆非，換另一批」。</div>
+    <div id="buzz-note">搶答後出 10 個選擇，答案一定喺入面，10 秒內揀啱。</div>
    </div>
    <div id="options"></div>
   </div>
@@ -355,7 +357,6 @@ var $=function(id){return document.getElementById(id);};
 var COLORS=["#ffd166","#06d6a0","#4cc9f0","#f72585","#ff9e00","#b388ff","#80ed99","#ff6b6b","#64dfdf","#f9c74f","#90be6d","#f3722c"];
 var PREFIX="cp-quiz-";
 var MAX_PLAYERS=12, ANSWER_MS=10000, SEGMENT_SEC=15;
-var NONE_LABEL="以上皆非，換另一批", NONE_IDX=9;
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function num(v){var n=Number(v);return isFinite(n)?n:0;}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -367,6 +368,11 @@ var CATS=[
  {k:"cl",label:"經典",def:true},{k:"jp",label:"日本",def:true},{k:"kr",label:"韓國",def:true},
  {k:"en",label:"英文歌",def:true},{k:"ct",label:"卡通/兒歌",def:true},{k:"ad",label:"廣告歌",def:true},
  {k:"tvb",label:"TVB主題曲",def:true},{k:"jay",label:"周杰倫",def:false}];
+var ERAS=[{k:"pre90",label:"1990前"},{k:"90s",label:"1990-1999"},{k:"00s",label:"2000-2009"},{k:"10s",label:"2010-2019"},{k:"20s",label:"2020後"}];
+function eraOf(y){y=num(y);return y<1990?"pre90":y<2000?"90s":y<2010?"00s":y<2020?"10s":"20s";}
+function defaultEras(){var o={};ERAS.forEach(function(e){o[e.k]=true;});return o;}
+function sanitizeEras(raw){var o=defaultEras();if(raw&&typeof raw==="object")ERAS.forEach(function(e){if(typeof raw[e.k]==="boolean")o[e.k]=raw[e.k];});return o;}
+function selectedEras(){return (typeof S!=="undefined"&&S&&S.eras)?S.eras:defaultEras();}
 var SONG_BY_ID={}; DATA.songs.forEach(function(x){SONG_BY_ID[x.id]=x;});
 var CAT_COUNT={}; CATS.forEach(function(c){CAT_COUNT[c.k]={songs:0,clips:0};});
 DATA.songs.forEach(function(x){if(CAT_COUNT[x.b])CAT_COUNT[x.b].songs++;});
@@ -380,31 +386,34 @@ function sanitizeCats(raw){
   return o;
 }
 function selectedCats(){return (typeof S!=="undefined"&&S&&S.cats)?S.cats:defaultCats();}
-function buildPool(cats){
-  cats=sanitizeCats(cats);var pool=[];
+function buildPool(cats,eras){
+  cats=sanitizeCats(cats);eras=sanitizeEras(eras);var pool=[];
   DATA.songs.forEach(function(x){
-    if(!cats[x.b]||x.b==="jay"||x.id===TEST_SONG_ID)return;
+    if(!cats[x.b]||x.b==="jay"||x.id===TEST_SONG_ID||!eras[eraOf(x.y)])return;
     pool.push({uid:x.id+"-1",id:x.id,songId:x.id,clipNo:1,t:x.t,a:x.a,y:x.y,b:x.b,src:"yt",v:x.v,s:x.s});
     pool.push({uid:x.id+"-2",id:x.id,songId:x.id,clipNo:2,t:x.t,a:x.a,y:x.y,b:x.b,src:"yt",v:x.v,s:x.s2});
   });
   if(cats.jay)DATA.jayClips.forEach(function(c,i){
-    var x=SONG_BY_ID[c[0]];if(!x)return;
+    var x=SONG_BY_ID[c[0]];if(!x||!eras[eraOf(c[5])])return;
     pool.push({uid:"jay-"+i,id:x.id,songId:x.id,clipNo:i,t:x.t,a:x.a,y:c[5],b:"jay",src:"audio",
       sprite:"sprite-"+(c[1]<10?"0":"")+c[1]+".mp3",off:c[2],dur:c[3],cd:c[4]});
   });
   return pool;
 }
-function poolStats(cats){
-  cats=sanitizeCats(cats);
-  var pool=buildPool(cats),seen={},songs=0;
-  pool.forEach(function(c){if(!seen[c.songId]){seen[c.songId]=1;songs++;}});
-  return {clips:pool.length,songs:songs,
-    catCount:CATS.filter(function(c){return cats[c.k];}).length};
+function poolStats(cats,eras){
+  cats=sanitizeCats(cats);eras=sanitizeEras(eras);
+  var pool=buildPool(cats,eras),seen={},titles={},songs=0;
+  pool.forEach(function(c){if(!seen[c.songId]){seen[c.songId]=1;songs++;}titles[baseTitle(c.t)]=1;});
+  return {clips:pool.length,songs:songs,titles:Object.keys(titles).length,
+    catCount:CATS.filter(function(c){return cats[c.k];}).length,
+    eraCount:ERAS.filter(function(e){return eras[e.k];}).length};
 }
-function catsValid(cats,total){
-  var st=poolStats(cats);
+function catsValid(cats,total,eras){
+  var st=poolStats(cats,eras);
   if(st.catCount<1)return {ok:false,stats:st,msg:"最少要開一個類別先開始得。"};
-  if(st.clips<total)return {ok:false,stats:st,msg:"已選片段池得 "+st.clips+" 段，唔夠 "+total+" 題；請開多啲類別或減少題數。"};
+  if(st.eraCount<1)return {ok:false,stats:st,msg:"最少要開一個年代先開始得。"};
+  if(st.songs<10||st.titles<10)return {ok:false,stats:st,msg:"已選題庫得 "+st.songs+" 首歌，唔夠出 10 個選項；請開多啲類別或年代。"};
+  if(st.clips<total)return {ok:false,stats:st,msg:"已選片段池得 "+st.clips+" 段，唔夠 "+total+" 題；請開多啲類別／年代或減少題數。"};
   return {ok:true,stats:st,msg:""};
 }
 function makeDistractors(c,count,exclude){
@@ -413,9 +422,9 @@ function makeDistractors(c,count,exclude){
      同歌名一律排除：〈喜歡你〉G.E.M.版同 Beyond 原版永不同批。 */
   var ansLen=titleLen(c.t), excluded={}, picks=[], used={}, usedTitles={};
   (exclude||[]).forEach(function(id){excluded[id]=1;});
-  var sel=selectedCats();
+  var sel=selectedCats(),selEras=selectedEras();
   var cand=DATA.songs.filter(function(x){
-    return sel[x.b]&&x.id!==c.id&&baseTitle(x.t)!==baseTitle(c.t)&&!excluded[x.id];
+    return sel[x.b]&&selEras[eraOf(x.y)]&&x.id!==c.id&&baseTitle(x.t)!==baseTitle(c.t)&&!excluded[x.id];
   });
   function take(list,limit){
     for(var i=0;i<list.length&&picks.length<count&&limit>0;i++){
@@ -439,23 +448,11 @@ function makeDistractors(c,count,exclude){
   take(shuffle(cand.slice()),count);
   return picks;
 }
-/* 第 1 批：9 首歌 + 第 10 項「以上皆非，換另一批」(id 0)。
-   50% 正確答案喺嗰 9 首入面，50% 唔喺度、要去第 2 批先有。 */
-function makeBatch1(c){
-  var inBatch=Math.random()<0.5;
-  var songs=inBatch
-    ? shuffle(makeDistractors(c,8,[]).concat([c]))
-    : shuffle(makeDistractors(c,9,[]));
+/* 10 options, answer always included */
+function makeOptions(c){
+  var songs=shuffle(makeDistractors(c,9,[]).concat([c]));
   var ids=songs.map(function(x){return x.id;});
-  return {options:ids.concat([0]),songs:ids,inBatch:inBatch,
-          correctIdx:inBatch?ids.indexOf(c.id):-1};
-}
-/* 第 2 批：10 首歌，正確答案一定喺入面，冇「以上皆非」，
-   干擾項唔重覆第 1 批嗰 9 首。 */
-function makeBatch2(c,batch1Ids){
-  var songs=shuffle(makeDistractors(c,9,batch1Ids||[]).concat([c]));
-  var ids=songs.map(function(x){return x.id;});
-  return {options:ids,songs:ids,inBatch:true,correctIdx:ids.indexOf(c.id)};
+  return {options:ids,songs:ids,correctIdx:ids.indexOf(c.id)};
 }
 var myToken="";
 try{
@@ -782,7 +779,7 @@ function render(){
   $("level-badge").textContent=S.badge||"華語金曲";
   $("room-tag").textContent="房號 "+roomCode;
   var sb=$("scoreboard");sb.innerHTML="";
-  S.players.forEach(function(p,i){
+  S.players.filter(function(p){return !isSpectator(p);}).forEach(function(p,i){
     var d=document.createElement("div");
     d.className="chip"+(p.id===myId?" me":"")+(S.locked.indexOf(p.id)>=0?" locked":"")+(S.buzzWinner===p.id?" winner":"")+(p.online?"":" off");
     d.style.borderTopColor=COLORS[i%COLORS.length];
@@ -801,8 +798,7 @@ function render(){
     else st.innerHTML="聽緊…知答案即刻撳<span class='who'>搶答</span>！";
   }
   else if(S.phase==="answering"&&winner){
-    st.innerHTML="<span class='who'></span> 搶到！第 "+(S.batch===2?2:1)+" 批：10 秒內揀答案！"+
-      (S.batch===2?"（答案一定喺呢 10 首入面）":"（9 首歌＋以上皆非）");
+    st.innerHTML="<span class='who'></span> 搶到！10 秒內揀答案（答案一定喺呢 10 首入面）";
     st.querySelector(".who").textContent=winner.name+(winner.id===myId?"（你）":"");
   }
   else if(S.phase==="revealed"){
@@ -818,23 +814,18 @@ function render(){
   var box=$("options");box.innerHTML="";
   var iAmWinner=S.phase==="answering"&&S.buzzWinner===myId;
   if(!S.options||!S.options.length){
-    /* 播歌／倒數期間唔出選項：搶答判定贏家之後，房主先廣播第 1 批 */
+    /* 播歌／倒數期間唔出選項：搶答判定贏家之後，房主先廣播 10 個選項 */
     var ph=document.createElement("div");ph.className="placeholder";
     if(S.phase==="revealed")
       ph.innerHTML='<div class="note">♪</div><div class="big">答案揭曉</div><div class="small">睇下面揭曉卡。</div>';
     else
       ph.innerHTML='<div class="note">♪</div><div class="big">選項未出，專心聽歌</div>'+
-        '<div class="small">搶答後出 10 個選擇，其中一個係「以上皆非，換另一批」。</div>';
+        '<div class="small">搶答後出 10 個選擇，答案一定喺入面，10 秒內揀啱。</div>';
     box.appendChild(ph);
   }
   (S.options||[]).forEach(function(optId,i){
-    var name=(optId===0)?NONE_LABEL:songLabel(optId);
+    var name=songLabel(optId);
     var b=document.createElement("button");b.type="button";b.className="opt";
-    if(S.batch===1&&i===NONE_IDX){
-      /* 揭曉時「以上皆非」唔好橙色 highlight：除非玩家真係揀錯佢（wrong 紅色），一律中性 */
-      if(S.phase==="revealed"&&S.wrongOptions.indexOf(i)<0)b.classList.add("reveal-neutral");
-      else b.classList.add("none");
-    }
     if(S.wrongOptions.indexOf(i)>=0)b.classList.add("wrong");
     if(S.phase==="revealed"&&S.reveal&&i===S.reveal.correctIdx)b.classList.add("correct");
     if(iAmWinner&&S.wrongOptions.indexOf(i)<0)b.classList.add("pickable");
@@ -905,10 +896,10 @@ function renderLobby(){
     d.style.borderLeft="6px solid "+COLORS[i%COLORS.length];
     box.appendChild(d);
   });
-  renderCats();renderLobbyCount();
+  renderCats();renderEras();renderLobbyCount();
   var isHost=role==="host";
   $("start-btn").style.display=isHost?"":"none";
-  var chk=catsValid(S.cats,S.total);
+  var chk=catsValid(S.cats,S.total,S.eras);
   $("start-btn").disabled=S.players.filter(function(p){return p.online&&!isSpectator(p);}).length<1||!chk.ok;
   $("host-warn").style.display=isHost?"":"none";
   var specBtn=$("spectator-btn");
@@ -926,7 +917,7 @@ function buildCatButtons(){
     b.onclick=function(){
       if(role!=="host"||!S||S.phase!=="lobby")return;
       S.cats=sanitizeCats(S.cats);S.cats[c.k]=!S.cats[c.k];
-      H.deck=shuffle(buildPool(S.cats));
+      H.deck=shuffle(buildPool(S.cats,S.eras));
       hostBroadcast();
     };
     grid.appendChild(b);
@@ -943,13 +934,41 @@ function renderCats(){
     b.setAttribute("aria-pressed",cats[c.k]?"true":"false");
     b.querySelector(".st").textContent=cats[c.k]?"✓":"✕";
   });
-  var chk=catsValid(cats,S.total),pool=$("cat-pool");
-  pool.textContent="已選 "+chk.stats.catCount+" 個類別 · 題庫 "+chk.stats.songs+" 首 · "+chk.stats.clips+" 片段（今局 "+S.total+" 題）"+
+  var chk=catsValid(cats,S.total,S.eras),pool=$("cat-pool");
+  pool.textContent="已選 "+chk.stats.catCount+" 個類別 · "+chk.stats.eraCount+" 個年代 · 題庫 "+chk.stats.songs+" 首 · "+chk.stats.clips+" 片段（今局 "+S.total+" 題）"+
     (chk.ok?"":(" ⚠ "+chk.msg));
   pool.classList.toggle("bad",!chk.ok);
 }
+function buildEraButtons(){
+  var grid=$("era-grid");grid.innerHTML="";
+  ERAS.forEach(function(e){
+    var b=document.createElement("button");b.type="button";b.className="cat-btn";b.id="era-"+e.k;
+    b.innerHTML='<span class="st"></span> '+esc(e.label)+' <span class="n"></span>';
+    b.onclick=function(){
+      if(role!=="host"||!S||S.phase!=="lobby")return;
+      S.eras=sanitizeEras(S.eras);S.eras[e.k]=!S.eras[e.k];
+      H.deck=shuffle(buildPool(S.cats,S.eras));
+      hostBroadcast();
+    };
+    grid.appendChild(b);
+  });
+}
+function renderEras(){
+  if(!S)return;
+  var eras=sanitizeEras(S.eras),cats=sanitizeCats(S.cats),isHost=role==="host";
+  $("era-who").textContent=isHost?"（房主揀）":"（房主設定）";
+  ERAS.forEach(function(e){
+    var b=$("era-"+e.k);if(!b)return;
+    var n=DATA.songs.filter(function(x){return cats[x.b]&&eraOf(x.y)===e.k;}).length;
+    b.querySelector(".n").textContent=n+"首";
+    b.classList.toggle("off",!eras[e.k]);
+    b.disabled=!isHost;
+    b.setAttribute("aria-pressed",eras[e.k]?"true":"false");
+    b.querySelector(".st").textContent=eras[e.k]?"✓":"✕";
+  });
+}
 function renderFinal(){
-  var sorted=S.players.slice().sort(function(a,b){return b.score-a.score;});
+  var sorted=S.players.filter(function(p){return !isSpectator(p);}).sort(function(a,b){return b.score-a.score;});
   var box=$("final-list");box.innerHTML="";
   var medals=["🥇","🥈","🥉"];
   sorted.forEach(function(p,i){
@@ -960,7 +979,7 @@ function renderFinal(){
   });
   $("again-btn").style.display=role==="host"?"":"none";
   $("final-kicker").textContent=S.endedEarly?"房主提早完結":"比賽完結";
-  $("final-hint").textContent=(S.endedEarly?"房主提早完結呢局。":"")+(role==="host"?"返大堂可改題數同類別。":"等房主…");
+  $("final-hint").textContent=(S.endedEarly?"房主提早完結呢局。":"")+(role==="host"?"返大堂可改題數、類別同年代。":"等房主…");
 }
 
 /* HOST */
@@ -1010,18 +1029,18 @@ function hostAutoSkip(reason){
   hostSkipQuestion();
 }
 function hostNewGame(total){
-  var cats=sanitizeCats(S&&S.cats);
-  H.deck=shuffle(buildPool(cats));
+  var cats=sanitizeCats(S&&S.cats),eras=sanitizeEras(S&&S.eras);
+  H.deck=shuffle(buildPool(cats,eras));
   H.players.forEach(function(p){p.score=0;});
-  S={phase:"lobby",qIndex:0,total:total,badge:"華語金曲",options:[],batch:0,locked:[],wrongOptions:[],
-     buzzWinner:null,buzzList:[],answerRemainMs:null,reveal:null,endedEarly:false,players:publicPlayers(),cats:cats};
+  S={phase:"lobby",qIndex:0,total:total,badge:"華語金曲",options:[],locked:[],wrongOptions:[],
+     buzzWinner:null,buzzList:[],answerRemainMs:null,reveal:null,endedEarly:false,players:publicPlayers(),cats:cats,eras:eras};
 }
 function hostStartQuestion(){
   var clip=H.deck[S.qIndex];
   H.clip=clip;
   /* 選項唔預先生成：播歌期間全房都唔出選項，搶答判定贏家嗰刻先生成新一批 */
-  S.options=[];S.batch=0;
-  H.correctIdx=-1;H.answerInBatch=false;H.batch1Songs=[];
+  S.options=[];
+  H.correctIdx=-1;
   S.badge=BUCKET_LABEL[clip.b]||"華語金曲";S.locked=[];S.wrongOptions=[];S.buzzWinner=null;S.buzzList=[];
   S.answerRemainMs=null;S.reveal=null;S.note=null;S.phase="countdown";
   syncPlayers();
@@ -1049,8 +1068,8 @@ function hostReveal(winner){
             winnerName:winner?winner.name:null};
   syncPlayers();hostBroadcast();
 }
-/* 作答計時由房主強制執行：選項廣播嗰刻起計 10 秒（第 1、2 批各自重新計）。
-   answerSeq 防止第 1 批嘅舊 timer 誤殺第 2 批。 */
+/* 作答計時由房主強制執行：選項廣播嗰刻起計 10 秒（每次搶答重新計）。
+   answerSeq 防止舊 timer 誤殺新一輪作答。 */
 function hostArmAnswerTimer(player){
   H.answerSeq=(H.answerSeq||0)+1;
   var seq=H.answerSeq;
@@ -1070,10 +1089,10 @@ function hostRegisterBuzz(player){
   S.buzzList.sort(function(a,b){return a.ms-b.ms;});
   if(S.phase==="listening"){
     S.phase="answering";S.buzzWinner=player.id;
-    /* 判定贏家先生成全新第 1 批（每次再搶都重新擲 50/50），全房一齊見到 */
-    var b1=makeBatch1(H.clip);
-    S.batch=1;S.options=b1.options;S.wrongOptions=[];
-    H.correctIdx=b1.correctIdx;H.answerInBatch=b1.inBatch;H.batch1Songs=b1.songs;
+    /* 判定贏家先生成全新 10 個選項（答案一定喺入面），全房一齊見到 */
+    var opts=makeOptions(H.clip);
+    S.options=opts.options;S.wrongOptions=[];
+    H.correctIdx=opts.correctIdx;
     hostArmAnswerTimer(player);
   }
   syncPlayers();hostBroadcast();
@@ -1086,9 +1105,9 @@ function hostFailAnswer(player,wrongIdx){
   S.buzzWinner=null;S.buzzList=[];S.answerRemainMs=null;
   var alive=H.players.filter(function(p){return p.online&&!p.spectator&&S.locked.indexOf(p.id)<0;});
   if(alive.length===0){hostReveal(null);return;}
-  /* 返去聽歌再搶：選項即刻收埋，下一個贏家攞全新第 1 批 */
-  S.options=[];S.batch=0;S.wrongOptions=[];
-  H.correctIdx=-1;H.answerInBatch=false;H.batch1Songs=[];
+  /* 返去聽歌再搶：選項即刻收埋，下一個贏家攞全新 10 個選項 */
+  S.options=[];S.wrongOptions=[];
+  H.correctIdx=-1;
   S.phase="listening";
   H.questionStartAt=performance.now();
   syncPlayers();hostBroadcast();
@@ -1102,20 +1121,6 @@ function hostHandleAnswer(player,idx){
   if(S.phase!=="answering"||S.buzzWinner!==player.id)return;
   if(typeof idx!=="number"||idx<0||!S.options||idx>=S.options.length)return;
   if(performance.now()>H.answerDeadline+200){hostAnswerTimeout(player);return;}
-  if(S.batch===1&&idx===NONE_IDX){
-    if(!H.answerInBatch){
-      /* 啱揀「以上皆非」：出第 2 批（10 首歌、答案一定喺入面），重新俾足 10 秒 */
-      var b2=makeBatch2(H.clip,H.batch1Songs);
-      S.batch=2;S.options=b2.options;S.wrongOptions=[];
-      H.correctIdx=b2.correctIdx;H.answerInBatch=true;
-      hostArmAnswerTimer(player);
-      syncPlayers();hostBroadcast();
-    }else{
-      /* 答案其實喺第 1 批：揀「以上皆非」當答錯 */
-      hostFailAnswer(player,idx);
-    }
-    return;
-  }
   if(idx===H.correctIdx){player.score+=1;hostReveal(player);}
   else hostFailAnswer(player,idx);
 }
@@ -1140,7 +1145,7 @@ function hostEndRoundEarly(){
   if(["countdown","listening","answering","revealed"].indexOf(S.phase)<0)return;
   clearTimeout(H.answerTimer);clearTimeout(H.phaseTimer);clearTimeout(hostWatchdog);
   H.answerSeq=(H.answerSeq||0)+1;H.answerDeadline=0;
-  S.phase="final";S.endedEarly=true;S.options=[];S.batch=0;
+  S.phase="final";S.endedEarly=true;S.options=[];
   S.buzzWinner=null;S.buzzList=[];S.answerRemainMs=null;S.note=null;
   syncPlayers();hostBroadcast();
 }
@@ -1221,7 +1226,7 @@ function createRoom(){
     peer.on("open",function(){
       myId="host";
       H={players:[{id:"host",name:myName,token:myToken,score:0,online:true,ping:null,isHost:true,spectator:false}],
-         conns:{},deck:[],clip:null,correctIdx:-1,answerInBatch:false,batch1Songs:[],answerSeq:0,questionStartAt:0,answerDeadline:0,
+         conns:{},deck:[],clip:null,correctIdx:-1,answerSeq:0,questionStartAt:0,answerDeadline:0,
          phaseTimer:null,answerTimer:null,pingTimer:null};
       hostNewGame(questionCount);
       peer.on("connection",function(conn){
@@ -1316,7 +1321,6 @@ function sanitizeState(raw){
   s.qIndex=Math.max(0,Math.min(999,Math.round(num(raw.qIndex))));
   s.total=Math.max(1,Math.min(999,Math.round(num(raw.total))||10));
   s.badge=String(raw.badge||"華語金曲").slice(0,20);
-  s.batch=[0,1,2].indexOf(raw.batch)>=0?raw.batch:0;
   s.options=Array.isArray(raw.options)?raw.options.slice(0,10).map(function(x){return Math.round(num(x));}):[];
   s.locked=Array.isArray(raw.locked)?raw.locked.slice(0,12).map(String):[];
   s.wrongOptions=Array.isArray(raw.wrongOptions)?raw.wrongOptions.slice(0,10).map(function(x){return Math.round(num(x));}):[];
@@ -1327,6 +1331,7 @@ function sanitizeState(raw){
   s.note=raw.note?String(raw.note).slice(0,80):null;
   s.endedEarly=!!raw.endedEarly;
   s.cats=sanitizeCats(raw.cats);
+  s.eras=sanitizeEras(raw.eras);
   s.players=Array.isArray(raw.players)?raw.players.slice(0,12).map(function(p){
     return {id:String(p&&p.id||""),name:String(p&&p.name||"").slice(0,12),
       score:Math.round(num(p&&p.score)),online:!!(p&&p.online),
@@ -1377,11 +1382,11 @@ document.addEventListener("keydown",function(e){
 $("start-btn").onclick=function(){
   if(role!=="host"||!H)return;
   if(H.players.filter(function(p){return p.online&&!p.spectator;}).length<1){showErr("lobby-err","最少要一個玩家先開始得。");return;}
-  var chk=catsValid(S.cats,S.total);
+  var chk=catsValid(S.cats,S.total,S.eras);
   if(!chk.ok){showErr("lobby-err",chk.msg);render();return;}
   hideErr("lobby-err");
   unlockAudio();
-  H.deck=shuffle(buildPool(S.cats));
+  H.deck=shuffle(buildPool(S.cats,S.eras));
   S.qIndex=0;hostStartQuestion();
 };
 $("next-btn").onclick=function(){
@@ -1441,7 +1446,7 @@ window.addEventListener("beforeunload",function(e){
   b.onclick=function(){
     if(role!=="host"||!S||S.phase!=="lobby")return;
     questionCount=n;S.total=n;
-    H.deck=shuffle(buildPool(S.cats));
+    H.deck=shuffle(buildPool(S.cats,S.eras));
     hostBroadcast();
   };
   $("lobby-count-seg").appendChild(b);
@@ -1457,7 +1462,7 @@ $("spectator-btn").onclick=function(){
   if(role!=="guest"||!S||(S.phase!=="lobby"&&S.phase!=="final"))return;
   if(hostConn&&hostConn.open){try{hostConn.send({t:"spectator",value:!iAmSpectator()});}catch(e){}}
 };
-buildCatButtons();
+buildCatButtons();buildEraButtons();
 jayAudio().addEventListener("error",function(){
   if(!isAudioClip()||!S||(S.phase!=="countdown"&&S.phase!=="listening"))return;
   if(role==="host")hostAutoSkip("audio-error");
