@@ -14,7 +14,7 @@
 <title>周杰倫估歌大賽 · 多人房間版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
-<script src="assets/peerjs.min.js?v=20261214-5050"></script>
+<script src="assets/peerjs.min.js?v=20261219-3digit"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#070b1d;--panel:#111936;--panel2:#18224a;--line:#2c3a73;--ink:#fff;--dim:#aebadd;--gold:#ffd166;--red:#e63946;--green:#06d6a0;--blue:#4cc9f0}
@@ -37,7 +37,7 @@ h1 .gold{color:var(--gold)}
 label.lbl{display:block;color:var(--dim);font-weight:700;font-size:14px;margin:10px 0 5px}
 input[type=text]{width:100%;background:var(--panel2);border:2px solid var(--line);border-radius:10px;color:var(--ink);
  font-size:19px;font-weight:700;padding:11px 13px;font-family:inherit}
-input#join-code{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-size:26px;font-weight:900}
+input#join-code{letter-spacing:.45em;text-align:center;font-size:26px;font-weight:900}
 .seg{display:flex;gap:7px;flex-wrap:wrap}
 .seg button{background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:10px 16px;font-size:16px;font-weight:900;min-height:44px}
 .seg button.sel{background:var(--gold);color:#1a1400;border-color:var(--gold)}
@@ -52,6 +52,10 @@ input#join-code{text-transform:uppercase;letter-spacing:.35em;text-align:center;
 .prow .dot{width:12px;height:12px;border-radius:50%;background:var(--green);flex:none}
 .prow.off{opacity:.45}.prow.off .dot{background:#888}
 .prow .tag{color:var(--gold);font-size:13px;border:1.5px solid var(--gold);border-radius:99px;padding:1px 9px}
+.prow .tag.spec{color:var(--blue);border-color:var(--blue)}
+.seg button:disabled{opacity:.55;cursor:default}
+#spectator-badge{width:min(210px,52vw);aspect-ratio:1;border-radius:50%;border:5px dashed var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:clamp(24px,6vw,38px);font-weight:900;color:var(--blue);background:rgba(76,201,240,.08);text-align:center}
+#spectator-badge .eye{font-size:clamp(34px,8vw,54px);line-height:1}
 .prow .ping{margin-left:auto;color:var(--dim);font-size:13px;font-weight:700}
 .warn{color:#ffb3ba;font-weight:700;font-size:14px;line-height:1.6;max-width:560px}
 .hint{color:var(--dim);font-weight:700;font-size:14px;line-height:1.6}
@@ -122,13 +126,13 @@ input#join-code{text-transform:uppercase;letter-spacing:.35em;text-align:center;
 .rank-row .pts{margin-left:auto;color:var(--gold);font-size:24px}
 @media (orientation:landscape) and (max-height:560px){
  #options{grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr}
- #buzz-col{flex-basis:19%}#buzz-btn{width:min(150px,30vh);font-size:30px}
+ #buzz-col{flex-basis:19%}#buzz-btn,#spectator-badge{width:min(150px,30vh);font-size:30px}
  .chip .sc{font-size:17px}#status{font-size:18px}#timer-num{font-size:30px}
 }
 @media (orientation:portrait){
  #mid{flex-direction:column}
  #buzz-col{flex:none;flex-direction:row;justify-content:center}
- #buzz-btn{width:128px;font-size:30px}
+ #buzz-btn,#spectator-badge{width:128px;font-size:26px}
  #buzz-note{max-width:150px;text-align:left}
 }
 </style>
@@ -150,21 +154,28 @@ input#join-code{text-transform:uppercase;letter-spacing:.35em;text-align:center;
   </div>
   <div class="card">
    <h2>入房（玩家）</h2>
-   <label class="lbl" for="join-code">房號（6 位）</label>
-   <input type="text" id="join-code" maxlength="6" placeholder="ABC234" autocomplete="off" autocapitalize="characters">
+   <label class="lbl" for="join-code">房號（3 位數字）</label>
+   <input type="text" id="join-code" maxlength="3" placeholder="123" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
    <label class="lbl" for="join-name">你個名</label>
    <input type="text" id="join-name" maxlength="12" placeholder="例如：小華" autocomplete="off">
    <button class="big-btn btn-green" id="join-btn">入房間</button>
   </div>
-  <p class="hint">唔使開帳號。房主部機係主機，成場都要開住呢頁唔好閂；房主離開，間房就會完。<br>版本 2026-12-14 · 897 段 · 題數 10／20／30／50（見到 5／10／15／20 即係舊版，請重新整理頁面）</p>
+  <p class="hint">唔使開帳號。入房後成員可以揀做「旁觀者」：嗰部機只負責播歌，唔搶答、唔計分（房主唔可以做旁觀者）。房主部機係主機，成場都要開住呢頁唔好閂；房主離開，間房就會完。<br>版本 2026-12-19 · 897 段 · 房號 3 位數字 · 完場可改設定 · 旁觀者模式</p>
  </section>
 
  <section class="screen center" id="lobby">
   <div class="kicker">房號</div>
-  <div class="room-code" id="lobby-code">------</div>
+  <div class="room-code" id="lobby-code">---</div>
   <p class="sub" id="lobby-sub"></p>
   <div class="err" id="lobby-err"></div>
   <div class="plist" id="lobby-players"></div>
+  <div class="card" id="lobby-settings">
+   <h2>房間設定</h2>
+   <label class="lbl">題數</label>
+   <div class="seg" id="lobby-count-seg"></div>
+   <p class="hint" id="lobby-settings-hint" style="margin-top:8px"></p>
+  </div>
+  <button class="big-btn" id="spectator-btn" style="width:min(520px,100%);background:var(--panel2);border:2px solid var(--blue);color:var(--blue);display:none">👁 做旁觀者（只播歌，唔搶答）</button>
   <button class="big-btn btn-green" id="start-btn" style="width:min(520px,100%);display:none">開始遊戲</button>
   <p class="hint" id="lobby-hint"></p>
   <p class="warn" id="host-warn" style="display:none">⚠ 你係房主：成場遊戲唔好閂呢頁、唔好 refresh，唔係間房會即刻完。</p>
@@ -184,6 +195,7 @@ input#join-code{text-transform:uppercase;letter-spacing:.35em;text-align:center;
   <div id="mid">
    <div id="buzz-col">
     <button id="buzz-btn" disabled>搶答</button>
+    <div id="spectator-badge" style="display:none"><span class="eye">👁</span><span>旁觀者</span></div>
     <div id="buzz-note">聽到知答案即撳！<br>搶答後先出選項 · 10 秒作答<br>以房主部機收到嘅先後為準</div>
    </div>
    <div id="options"></div>
@@ -201,7 +213,8 @@ input#join-code{text-transform:uppercase;letter-spacing:.35em;text-align:center;
   <div class="kicker">比賽完結</div>
   <h1>🏆 <span class="gold">排名</span></h1>
   <div class="plist" id="final-list"></div>
-  <button class="big-btn btn-green" id="again-btn" style="width:min(520px,100%);display:none">再玩一局（同房）</button>
+  <button class="big-btn btn-green" id="again-btn" style="width:min(520px,100%);display:none">返大堂改設定／再玩一局（同房）</button>
+  <button class="big-btn" id="final-spectator-btn" style="width:min(520px,100%);background:var(--panel2);border:2px solid var(--blue);color:var(--blue);display:none">👁 做旁觀者（只播歌，唔搶答）</button>
   <p class="hint" id="final-hint"></p>
   <button class="big-btn" id="final-leave-btn" style="width:min(520px,100%);background:var(--panel2);border:2px solid var(--line)">離開房間</button>
  </section>
@@ -306,9 +319,16 @@ function unlockAudio(){try{audio.muted=true;var p=audio.play();if(p&&p.catch)p.c
   if(n===questionCount)b.className="sel";
   b.onclick=function(){questionCount=n;Array.prototype.forEach.call($("count-seg").children,function(x){x.classList.remove("sel");});b.classList.add("sel");};
   $("count-seg").appendChild(b);
+  var lb=document.createElement("button");lb.type="button";lb.textContent=n+" 題";lb.dataset.n=n;
+  lb.onclick=function(){
+    /* 只有房主喺大堂（開局前／完場後返大堂）先改到設定，改完即刻廣播俾全房 */
+    if(role!=="host"||!S||S.phase!=="lobby")return;
+    S.total=n;questionCount=n;hostBroadcast();
+  };
+  $("lobby-count-seg").appendChild(lb);
 });
 
-function spriteFile(s){return "assets/sprite-"+(s<10?"0":"")+s+".mp3?v=20261214-5050";}
+function spriteFile(s){return "assets/sprite-"+(s<10?"0":"")+s+".mp3?v=20261219-3digit";}
 function prepareClip(clip){
   curClip=clip;clipStart=num(clip.o);clipDur=num(clip.d);clipEnd=clipStart+clipDur;wantPlay=false;pausedForBuzz=false;
   clearTimeout(endGuard);clearTimeout(optimisticBuzzTimer);audio.pause();audio.muted=false;audio.volume=1;
@@ -400,6 +420,8 @@ function scheduleReplay(playInMs){
 }
 
 function playerById(id){if(!S)return null;for(var i=0;i<S.players.length;i++)if(S.players[i].id===id)return S.players[i];return null;}
+function amSpectator(){var me=playerById(myId);return !!(me&&me.spectator);}
+function spectatorBtnText(on){return on?"取消旁觀，做返玩家":"👁 做旁觀者（只播歌，唔搶答）";}
 function render(){
   if(!S)return;
   if(S.phase==="lobby"){stopPlayback();renderLobby();showScreen("lobby");return;}
@@ -414,7 +436,7 @@ function render(){
     d.className="chip"+(p.id===myId?" me":"")+(S.locked.indexOf(p.id)>=0?" locked":"")+(S.buzzWinner===p.id?" winner":"")+(p.online?"":" off");
     d.style.borderTopColor=COLORS[i%COLORS.length];
     d.innerHTML='<div class="nm"></div><div class="sc">'+Math.round(num(p.score))+'</div><div class="pg">'+
-      (p.online?(p.isHost?"房主":(p.ping!=null?Math.round(num(p.ping))+" ms":"連線中")):"離線")+
+      (p.spectator?"👁 旁觀者":(p.online?(p.isHost?"房主":(p.ping!=null?Math.round(num(p.ping))+" ms":"連線中")):"離線"))+
       (S.locked.indexOf(p.id)>=0?" · 已鎖定":"")+'</div>';
     d.querySelector(".nm").textContent=p.name+(p.id===myId?"（你）":"");
     sb.appendChild(d);
@@ -422,7 +444,8 @@ function render(){
   var st=$("status"), winner=playerById(S.buzzWinner);
   if(S.phase==="countdown")st.textContent="第 "+(S.qIndex+1)+" 題 — 準備聽歌…";
   else if(S.phase==="listening"){
-    if(S.locked.indexOf(myId)>=0)st.innerHTML="你呢題已鎖定，等其他人搶答…";
+    if(amSpectator())st.innerHTML="👁 你係旁觀者，播歌俾大家聽…";
+    else if(S.locked.indexOf(myId)>=0)st.innerHTML="你呢題已鎖定，等其他人搶答…";
     else st.innerHTML="聽緊…知答案即刻撳<span class='who'>搶答</span>！";
   }
   else if(S.phase==="answering"&&winner){
@@ -434,7 +457,12 @@ function render(){
     st.innerHTML=S.reveal&&S.reveal.winnerName?("<span class='who'></span> 答中 +1 分！"):"呢題冇人答中";
     if(S.reveal&&S.reveal.winnerName)st.querySelector(".who").textContent=S.reveal.winnerName;
   }
-  var canBuzz=S.phase==="listening"&&S.locked.indexOf(myId)<0;
+  var spec=amSpectator();
+  $("buzz-btn").style.display=spec?"none":"";
+  $("spectator-badge").style.display=spec?"flex":"none";
+  $("buzz-note").innerHTML=spec?"旁觀者模式<br>呢部機只負責播歌<br>唔搶答、唔計分"
+    :"聽到知答案即撳！<br>搶答後先出選項 · 10 秒作答<br>以房主部機收到嘅先後為準";
+  var canBuzz=!spec&&S.phase==="listening"&&S.locked.indexOf(myId)<0;
   $("buzz-btn").disabled=!canBuzz;
   $("buzz-btn").textContent=S.locked.indexOf(myId)>=0?"已鎖定":"搶答";
   var box=$("options");box.innerHTML="";
@@ -515,21 +543,35 @@ function renderLobby(){
     d.className="prow"+(p.online?"":" off");
     d.innerHTML='<span class="dot"></span><span class="nm"></span>'+
       (p.isHost?'<span class="tag">房主</span>':"")+
+      (p.spectator?'<span class="tag spec">👁 旁觀者</span>':"")+
       '<span class="ping">'+(p.online?(p.isHost?"":(p.ping!=null?Math.round(num(p.ping))+" ms":"連線中")):"離線")+"</span>";
     d.querySelector(".nm").textContent=p.name+(p.id===myId?"（你）":"");
     d.style.borderLeft="6px solid "+COLORS[i%COLORS.length];
     box.appendChild(d);
   });
   var isHost=role==="host";
+  /* 房間設定：房主喺大堂隨時改題數（包括完場後返大堂），成員即時見到但改唔到 */
+  Array.prototype.forEach.call($("lobby-count-seg").children,function(x){
+    x.classList.toggle("sel",Number(x.dataset.n)===S.total);
+    x.disabled=!isHost;
+  });
+  $("lobby-settings-hint").textContent=isHost
+    ?"而家 "+S.total+" 題。開局前同完場後返大堂都可以改，改完全房即時見到。"
+    :"房主設定："+S.total+" 題（只有房主改到，改咗你會即時見到）。";
+  /* 旁觀者掣：只有成員有，房主冇（房主永遠係主機＋玩家） */
+  var specBtn=$("spectator-btn");
+  specBtn.style.display=isHost?"none":"";
+  specBtn.textContent=spectatorBtnText(amSpectator());
   $("start-btn").style.display=isHost?"":"none";
-  $("start-btn").disabled=S.players.filter(function(p){return p.online;}).length<1;
+  $("start-btn").disabled=S.players.filter(function(p){return p.online&&!p.spectator;}).length<1;
   $("host-warn").style.display=isHost?"":"none";
   $("lobby-hint").textContent=isHost
     ?(S.players.length<2?"而家得你一個人，可以先自己試玩；正式玩建議等埋朋友入齊先開始（最多 12 人）。":"人齊就撳開始，全部手機會同步播歌。")
-    :"等房主開始…入齊人房主就會撳開始。";
+    :(amSpectator()?"你係旁觀者：開局後呢部機只會播歌，唔會搶答。想玩返就撳上面取消旁觀。"
+                    :"等房主開始…入齊人房主就會撳開始。");
 }
 function renderFinal(){
-  var sorted=S.players.slice().sort(function(a,b){return b.score-a.score;});
+  var sorted=S.players.filter(function(p){return !p.spectator;}).sort(function(a,b){return b.score-a.score;});
   var box=$("final-list");box.innerHTML="";
   var medals=["🥇","🥈","🥉"];
   sorted.forEach(function(p,i){
@@ -538,8 +580,19 @@ function renderFinal(){
     d.querySelector(".nm").textContent=p.name+(p.id===myId?"（你）":"");
     box.appendChild(d);
   });
+  S.players.filter(function(p){return p.spectator;}).forEach(function(p){
+    var d=document.createElement("div");d.className="rank-row";
+    d.innerHTML='<span class="pos">👁</span><span class="nm"></span><span class="pts" style="color:var(--blue);font-size:17px">旁觀者</span>';
+    d.querySelector(".nm").textContent=p.name+(p.id===myId?"（你）":"");
+    box.appendChild(d);
+  });
   $("again-btn").style.display=role==="host"?"":"none";
-  $("final-hint").textContent=role==="host"?"再玩一局會用同一間房、重新洗牌計分。":"等房主決定再玩定完場。";
+  var fsb=$("final-spectator-btn");
+  fsb.style.display=role==="host"?"none":"";
+  fsb.textContent=spectatorBtnText(amSpectator());
+  $("final-hint").textContent=role==="host"
+    ?"撳「返大堂」會用返同一間房同房號，大家唔使重新入房；返到大堂可以改題數等設定，分數會重新計。"
+    :"等房主返大堂改設定／再開新局，唔使重新入房。";
 }
 
 /* HOST */
@@ -557,7 +610,7 @@ function hostBroadcast(extra){
   render();
 }
 function publicPlayers(){
-  return H.players.map(function(p){return{id:p.id,name:p.name,score:p.score,online:p.online,ping:p.ping,isHost:!!p.isHost};});
+  return H.players.map(function(p){return{id:p.id,name:p.name,score:p.score,online:p.online,ping:p.ping,isHost:!!p.isHost,spectator:!!p.spectator};});
 }
 function syncPlayers(){S.players=publicPlayers();}
 function hostNewGame(total){
@@ -606,6 +659,7 @@ function hostArmAnswerTimer(player){
 }
 function hostRegisterBuzz(player){
   var now=performance.now();
+  if(player.spectator)return; /* 旁觀者唔入搶答判定 */
   if(S.phase!=="listening"&&S.phase!=="answering")return;
   if(S.locked.indexOf(player.id)>=0)return;
   for(var i=0;i<S.buzzList.length;i++)if(S.buzzList[i].id===player.id)return;
@@ -628,7 +682,7 @@ function hostFailAnswer(player,wrongIdx){
   if(wrongIdx!=null&&S.wrongOptions.indexOf(wrongIdx)<0)S.wrongOptions.push(wrongIdx);
   if(S.locked.indexOf(player.id)<0)S.locked.push(player.id);
   S.buzzWinner=null;S.buzzList=[];S.answerRemainMs=null;
-  var alive=H.players.filter(function(p){return p.online&&S.locked.indexOf(p.id)<0;});
+  var alive=H.players.filter(function(p){return p.online&&!p.spectator&&S.locked.indexOf(p.id)<0;}); /* 旁觀者唔計入全員鎖定 */
   if(alive.length===0){hostReveal(null);return;}
   /* 返去聽歌再搶：選項即刻收埋，下一個贏家攞全新第 1 批 */
   S.options=[];S.batch=0;S.wrongOptions=[];
@@ -642,6 +696,7 @@ function hostAnswerTimeout(player){
   hostFailAnswer(player,null);
 }
 function hostHandleAnswer(player,idx){
+  if(player.spectator)return;
   if(S.phase!=="answering"||S.buzzWinner!==player.id)return;
   if(typeof idx!=="number"||idx<0||!S.options||idx>=S.options.length)return;
   if(performance.now()>H.answerDeadline+200){hostAnswerTimeout(player);return;}
@@ -680,7 +735,14 @@ function hostPingLoop(){
 }
 function hostOnGuestMessage(player,conn,msg){
   if(!msg||!msg.t)return;
-  if(msg.t==="buzz")hostRegisterBuzz(player);
+  if(msg.t==="spectator"){
+    /* 只有成員可以做旁觀者，房主永遠唔得；只可以喺大堂／完場後（兩局之間）切換，唔可以中途轉 */
+    if(player.isHost)return;
+    if(S.phase!=="lobby"&&S.phase!=="final")return;
+    player.spectator=!!msg.on;
+    syncPlayers();hostBroadcast();
+  }
+  else if(msg.t==="buzz")hostRegisterBuzz(player);
   else if(msg.t==="answer")hostHandleAnswer(player,msg.idx);
   else if(msg.t==="pong"){
     player.ping=Math.max(1,Math.round(performance.now()-msg.ts));
@@ -719,14 +781,15 @@ function hostAcceptGuest(conn,msg){
     return reject("遊戲已經開始咗，唔可以中途加入新玩家。等呢局完咗，房主再開新局先入啦。");
   if(H.players.length>=MAX_PLAYERS)
     return reject("間房已經滿咗（最多 "+MAX_PLAYERS+" 人）。");
-  var player={id:"p"+Math.random().toString(36).slice(2,9),name:name,token:token,score:0,online:true,ping:null,isHost:false};
+  var player={id:"p"+Math.random().toString(36).slice(2,9),name:name,token:token,score:0,online:true,ping:null,isHost:false,spectator:false};
   H.players.push(player);
   wire(player);
   syncPlayers();hostBroadcast();
 }
 function genCode(){
-  var alphabet="ABCDEFGHJKMNPQRSTUVWXYZ23456789",code="";
-  for(var i=0;i<6;i++)code+=alphabet[Math.floor(Math.random()*alphabet.length)];
+  /* 房號 3 位數字（000-999，保留開頭 0） */
+  var code=String(Math.floor(Math.random()*1000));
+  while(code.length<3)code="0"+code;
   return code;
 }
 function createRoom(){
@@ -741,10 +804,10 @@ function createRoom(){
   function attempt(){
     attempts++;
     roomCode=genCode();
-    peer=new Peer(PREFIX+roomCode.toLowerCase());
+    peer=new Peer(PREFIX+roomCode);
     peer.on("open",function(){
       myId="host";
-      H={players:[{id:"host",name:myName,token:myToken,score:0,online:true,ping:null,isHost:true}],
+      H={players:[{id:"host",name:myName,token:myToken,score:0,online:true,ping:null,isHost:true,spectator:false}],
          conns:{},deck:[],clip:null,correctIdx:-1,answerInBatch:false,batch1Songs:[],answerSeq:0,questionStartAt:0,answerDeadline:0,
          phaseTimer:null,answerTimer:null,pingTimer:null};
       hostNewGame(questionCount);
@@ -758,7 +821,7 @@ function createRoom(){
       render();
     });
     peer.on("error",function(err){
-      if(err&&err.type==="unavailable-id"&&attempts<6){try{peer.destroy();}catch(e){}attempt();return;}
+      if(err&&err.type==="unavailable-id"&&attempts<20) /* 3 位數字撞號機會高啲，自動換個號重試，用戶唔會見到 */{try{peer.destroy();}catch(e){}attempt();return;}
       $("create-btn").disabled=false;$("create-btn").textContent="開房間";
       showErr("home-err","開房失敗（"+(err&&err.type?err.type:"網絡問題")+"），請再試一次。");
       role=null;
@@ -769,10 +832,10 @@ function createRoom(){
 
 /* GUEST */
 function joinRoom(){
-  var code=$("join-code").value.trim().toUpperCase();
+  var code=$("join-code").value.trim();
   var name=$("join-name").value.trim().slice(0,12);
   hideErr("home-err");
-  if(code.length!==6){showErr("home-err","請輸入 6 位房號。");return;}
+  if(!/^\d{3}$/.test(code)){showErr("home-err","請輸入 3 位數字房號（例如 042）。");return;}
   if(!name){showErr("home-err","請輸入你個名。");return;}
   if(typeof Peer==="undefined"){showErr("home-err","連線元件載入唔到，請檢查網絡再 refresh。");return;}
   unlockAudio();
@@ -787,7 +850,7 @@ function joinRoom(){
     try{peer.destroy();}catch(e){}
   }
   peer.on("open",function(){
-    hostConn=peer.connect(PREFIX+code.toLowerCase(),{reliable:true});
+    hostConn=peer.connect(PREFIX+code,{reliable:true});
     var joinTimer=setTimeout(function(){fail("連唔到間房：房號可能打錯，或者房主已經離開。請核對房號再試。");},12000);
     hostConn.on("open",function(){
       try{hostConn.send({t:"join",name:myName,token:myToken});}catch(e){}
@@ -832,7 +895,7 @@ function joinRoom(){
 }
 
 function sendBuzz(){
-  if(!S||S.phase!=="listening"||S.locked.indexOf(myId)>=0)return;
+  if(!S||amSpectator()||S.phase!=="listening"||S.locked.indexOf(myId)>=0)return;
   $("buzz-btn").disabled=true;
   /* 自己部機即刻停歌，唔等房主確認；其他人就喺房主收到 request 廣播 answering 時停。
      如果 request 冇被接受（例如已經鎖定）而狀態一直係 listening，就自動復播，唔好卡死喺停歌。 */
@@ -865,6 +928,7 @@ document.addEventListener("keydown",function(e){
 });
 $("start-btn").onclick=function(){
   if(role!=="host"||!H)return;
+  if(H.players.filter(function(p){return p.online&&!p.spectator;}).length<1)return;
   unlockAudio();
   S.qIndex=0;hostStartQuestion();
 };
@@ -893,14 +957,24 @@ function leaveRoom(){
   hideErr("home-err");hideErr("lobby-err");
   showScreen("home");
 }
+function toggleSpectator(){
+  if(role!=="guest"||!hostConn||!hostConn.open)return;
+  if(!S||(S.phase!=="lobby"&&S.phase!=="final"))return;
+  try{hostConn.send({t:"spectator",on:!amSpectator()});}catch(e){}
+}
+$("spectator-btn").onclick=toggleSpectator;
+$("final-spectator-btn").onclick=toggleSpectator;
+$("join-code").addEventListener("input",function(){
+  this.value=this.value.replace(/\D/g,"").slice(0,3);
+});
 $("leave-btn").onclick=leaveRoom;
 $("final-leave-btn").onclick=leaveRoom;
 window.addEventListener("beforeunload",function(e){
   if(role==="host"&&S&&S.phase!=="final"){e.preventDefault();e.returnValue="你係房主，離開會即刻完結間房。";}
 });
 try{
-  var m=/[?&]room=([A-Za-z0-9]{6})/.exec(location.search);
-  if(m)$("join-code").value=m[1].toUpperCase();
+  var m=/[?&]room=(\d{3})/.exec(location.search);
+  if(m)$("join-code").value=m[1];
 }catch(e){}
 </script>
 </body>
