@@ -274,7 +274,7 @@ body.compact-sound #sound-btn{padding:8px 11px;min-height:40px;font-size:14px}
  <section class="screen center on" id="home">
   <div class="kicker">2156 首歌 · 4817 片段 · 12 個類別任揀</div>
   <h1>華語金曲<span class="gold">估歌</span>大賽</h1>
-  <p class="sub">搶答後出 10 個選擇，答案一定喺入面，10 秒內揀啱。</p>
+  <p class="sub">搶答後出 10 個選擇，答案一定喺入面，15 秒內揀啱。</p>
   <div class="err" id="home-err"></div>
   <div class="card">
    <h2>開房（房主）</h2>
@@ -293,7 +293,7 @@ body.compact-sound #sound-btn{padding:8px 11px;min-height:40px;font-size:14px}
    <button class="big-btn btn-green" id="join-btn">入房間</button>
   </div>
   <p class="hint" id="failed-home"></p>
-  <p class="hint">版本 2026-12-21.2 · 2156 首歌 · 4817 片段</p>
+  <p class="hint">版本 2026-12-21.3 · 2156 首歌 · 4817 片段</p>
  </section>
 
  <section class="screen center" id="lobby">
@@ -314,7 +314,7 @@ body.compact-sound #sound-btn{padding:8px 11px;min-height:40px;font-size:14px}
   <button class="big-btn" id="spectator-btn" style="width:min(520px,100%);display:none;background:var(--panel2);border:2px solid var(--line)">👁 做旁觀者（只播歌）</button>
   <button class="big-btn btn-green" id="start-btn" style="width:min(520px,100%);display:none">開始遊戲</button>
   <p class="hint" id="lobby-hint"></p>
-  <p class="hint">版本 2026-12-21.2</p>
+  <p class="hint">版本 2026-12-21.3</p>
   <p class="hint" id="failed-lobby"></p>
   <p class="warn" id="host-warn" style="display:none">⚠ 房主唔好閂呢頁。</p>
   <button class="big-btn" id="leave-btn" style="width:min(520px,100%);background:var(--panel2);border:2px solid var(--line)">離開房間</button>
@@ -334,7 +334,7 @@ body.compact-sound #sound-btn{padding:8px 11px;min-height:40px;font-size:14px}
   <div id="mid">
    <div id="buzz-col">
     <button id="buzz-btn" disabled>搶答</button>
-    <div id="buzz-note">搶答後出 10 個選擇，答案一定喺入面，10 秒內揀啱。</div>
+    <div id="buzz-note">搶答後出 10 個選擇，答案一定喺入面，15 秒內揀啱。</div>
    </div>
    <div id="options"></div>
   </div>
@@ -387,7 +387,7 @@ var DATA=JSON.parse(decodeURIComponent(escape(atob("eyJzb25ncyI6W3siaWQiOjEsInQi
 var $=function(id){return document.getElementById(id);};
 var COLORS=["#ffd166","#06d6a0","#4cc9f0","#f72585","#ff9e00","#b388ff","#80ed99","#ff6b6b","#64dfdf","#f9c74f","#90be6d","#f3722c"];
 var PREFIX="cp-quiz-";
-var MAX_PLAYERS=12, ANSWER_MS=10000, SEGMENT_SEC=15;
+var MAX_PLAYERS=12, ANSWER_MS=15000, SEGMENT_SEC=15;
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function num(v){var n=Number(v);return isFinite(n)?n:0;}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -831,7 +831,7 @@ function render(){
     else st.innerHTML="聽緊…知答案即刻撳<span class='who'>搶答</span>！";
   }
   else if(S.phase==="answering"&&winner){
-    st.innerHTML="<span class='who'></span> 搶到！10 秒內揀答案（答案一定喺呢 10 首入面）";
+    st.innerHTML="<span class='who'></span> 搶到！15 秒內揀答案（答案一定喺呢 10 首入面）";
     st.querySelector(".who").textContent=winner.name;
   }
   else if(S.phase==="revealed"){
@@ -853,7 +853,7 @@ function render(){
       ph.innerHTML='<div class="note">♪</div><div class="big">答案揭曉</div><div class="small">睇下面揭曉卡。</div>';
     else
       ph.innerHTML='<div class="note">♪</div><div class="big">選項未出，專心聽歌</div>'+
-        '<div class="small">搶答後出 10 個選擇，答案一定喺入面，10 秒內揀啱。</div>';
+        '<div class="small">搶答後出 10 個選擇，答案一定喺入面，15 秒內揀啱。</div>';
     box.appendChild(ph);
   }
   (S.options||[]).forEach(function(optId,i){
@@ -1131,7 +1131,7 @@ function hostReveal(winner){
             winnerName:winner?winner.name:null};
   syncPlayers();hostBroadcast();
 }
-/* 作答計時由房主強制執行：選項廣播嗰刻起計 10 秒（每次搶答重新計）。
+/* 作答計時由房主強制執行：選項廣播嗰刻起計 15 秒（每次搶答重新計）。
    answerSeq 防止舊 timer 誤殺新一輪作答。 */
 function hostArmAnswerTimer(player){
   H.answerSeq=(H.answerSeq||0)+1;
