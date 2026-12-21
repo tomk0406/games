@@ -292,8 +292,7 @@ body.compact-sound #sound-btn{padding:8px 11px;min-height:40px;font-size:14px}
    <input type="text" id="join-name" maxlength="12" placeholder="例如：小華" autocomplete="off">
    <button class="big-btn btn-green" id="join-btn">入房間</button>
   </div>
-  <p class="hint" id="failed-home"></p>
-  <p class="hint">版本 2026-12-21.3 · 2156 首歌 · 4817 片段</p>
+  <p class="hint">版本 2026-12-21.4 · 2156 首歌 · 4817 片段</p>
  </section>
 
  <section class="screen center" id="lobby">
@@ -314,8 +313,7 @@ body.compact-sound #sound-btn{padding:8px 11px;min-height:40px;font-size:14px}
   <button class="big-btn" id="spectator-btn" style="width:min(520px,100%);display:none;background:var(--panel2);border:2px solid var(--line)">👁 做旁觀者（只播歌）</button>
   <button class="big-btn btn-green" id="start-btn" style="width:min(520px,100%);display:none">開始遊戲</button>
   <p class="hint" id="lobby-hint"></p>
-  <p class="hint">版本 2026-12-21.3</p>
-  <p class="hint" id="failed-lobby"></p>
+  <p class="hint">版本 2026-12-21.4</p>
   <p class="warn" id="host-warn" style="display:none">⚠ 房主唔好閂呢頁。</p>
   <button class="big-btn" id="leave-btn" style="width:min(520px,100%);background:var(--panel2);border:2px solid var(--line)">離開房間</button>
  </section>
@@ -528,21 +526,13 @@ function recordFailed(clip,error){
   var song=SONG_BY_ID[clip.id];
   list.push({id:clip.id,title:song?song.t:("id "+clip.id),error:String(error),ts:Date.now()});
   try{localStorage.setItem("cpq-failed-songs",JSON.stringify(list.slice(-50)));}catch(e){}
-  updateFailedUI();
-}
-function updateFailedUI(){
-  var list=failedSongs();
-  var txt=list.length?("⚠ 呢部機記錄咗 "+list.length+" 首播唔到（會自動跳過換題）："+list.map(function(x){return "《"+x.title+"》";}).join("、")):"";
-  ["failed-home","failed-lobby"].forEach(function(id){var e=$(id);if(e)e.textContent=txt;});
 }
 function onEmbedError(code){
   if(soundTesting){stopSoundTest("⚠ YouTube 試音失敗（錯誤 "+(code==null?"?":code)+"）；beep 有聲即部機正常，係 YouTube／網絡問題");return;}
-  var st=$("yt-state");if(st)st.textContent="呢首喺你部機播唔到";
   if(role==="host"){
     if(S&&(S.phase==="countdown"||S.phase==="listening"))hostAutoSkip("player-error-"+(code==null?"unknown":code));
   }
   else if(hostConn&&hostConn.open){
-    if(S)S.note="你部機播唔到呢首，已通知房主；房主會決定跳唔跳題。";
     try{hostConn.send({t:"embed-error"});}catch(e){}
     render();
   }
@@ -1086,7 +1076,7 @@ function hostAutoSkip(reason){
     S.note="連續多首播唔到，已停低自動跳題，請檢查網絡／YouTube。";
     syncPlayers();hostBroadcast();return;
   }
-  S.note="上一首播唔到，已自動換題（唔計分）。";
+  S.note=null; /* 播唔到靜默自動換題，唔顯示邊首 */
   hostSkipQuestion();
 }
 function hostNewGame(total){
@@ -1295,8 +1285,7 @@ function hostOnGuestMessage(player,conn,msg){
     }
   }
   else if(msg.t==="embed-error"){
-    S.note=player.name+" 部機播唔到呢首，房主可撳「放棄呢題」。";
-    syncPlayers();hostBroadcast();
+    hostAutoSkip("guest-embed-error");
   }
   else if(msg.t==="pong"){
     player.ping=Math.max(1,Math.round(performance.now()-msg.ts));
@@ -1617,12 +1606,10 @@ jayAudio().addEventListener("error",function(){
   if(!isAudioClip()||!S||(S.phase!=="countdown"&&S.phase!=="listening"))return;
   if(role==="host")hostAutoSkip("audio-error");
   else if(hostConn&&hostConn.open){
-    S.note="你部機播唔到呢首，已通知房主；房主會決定跳唔跳題。";
     try{hostConn.send({t:"embed-error"});}catch(e){}
     render();
   }
 });
-updateFailedUI();
 try{
   var m=/[?&]room=(\d{3})/.exec(location.search);
   if(m)$("join-code").value=m[1];
