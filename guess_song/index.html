@@ -292,7 +292,7 @@ body.compact-sound #sound-btn{padding:8px 11px;min-height:40px;font-size:14px}
    <input type="text" id="join-name" maxlength="12" placeholder="例如：小華" autocomplete="off">
    <button class="big-btn btn-green" id="join-btn">入房間</button>
   </div>
-  <p class="hint">版本 2026-12-24 24-30簡易版 · 2156 首歌 · 4817 片段</p>
+  <p class="hint">版本 2026-12-30 古典免年份版 · 2156 首歌 · 4817 片段</p>
  </section>
 
  <section class="screen center" id="lobby">
@@ -311,12 +311,13 @@ body.compact-sound #sound-btn{padding:8px 11px;min-height:40px;font-size:14px}
    <div id="cat-grid"></div>
     <h2>年代設定 <span id="era-who"></span></h2>
     <div id="era-grid"></div>
+    <p class="hint">古典音樂唔受年代設定影響。</p>
    <p class="hint" id="cat-pool" aria-live="polite"></p>
   </div>
   <button class="big-btn" id="spectator-btn" style="width:min(520px,100%);display:none;background:var(--panel2);border:2px solid var(--line)">👁 做旁觀者（只播歌）</button>
   <button class="big-btn btn-green" id="start-btn" style="width:min(520px,100%);display:none">開始遊戲</button>
   <p class="hint" id="lobby-hint"></p>
-  <p class="hint">版本 2026-12-24 24-30簡易版</p>
+  <p class="hint">版本 2026-12-30 古典免年份版</p>
   <p class="warn" id="host-warn" style="display:none">⚠ 房主唔好閂呢頁。</p>
   <button class="big-btn" id="leave-btn" style="width:min(520px,100%);background:var(--panel2);border:2px solid var(--line)">離開房間</button>
  </section>
@@ -402,6 +403,7 @@ var CATS=[
  {k:"tvb",label:"TVB主題曲",def:true},{k:"clm",label:"古典音樂",def:false},{k:"jay",label:"周杰倫",def:false}];
 var ERAS=[{k:"pre90",label:"1990前"},{k:"90a",label:"1990-1995"},{k:"90b",label:"1995-2000"},{k:"00s",label:"2000-2009"},{k:"10s",label:"2010-2019"},{k:"20s",label:"2020後"}];
 function eraOf(y){y=num(y);return y<1990?"pre90":y<1995?"90a":y<2000?"90b":y<2010?"00s":y<2020?"10s":"20s";}
+function eraAllowed(bucket,year,eras){return bucket==="clm"||!!eras[eraOf(year)];}
 function defaultEras(){var o={};ERAS.forEach(function(e){o[e.k]=true;});return o;}
 function sanitizeEras(raw){var o=defaultEras();if(raw&&typeof raw==="object")ERAS.forEach(function(e){if(typeof raw[e.k]==="boolean")o[e.k]=raw[e.k];});return o;}
 function selectedEras(){return (typeof S!=="undefined"&&S&&S.eras)?S.eras:defaultEras();}
@@ -431,7 +433,7 @@ function selectedCats(){return (typeof S!=="undefined"&&S&&S.cats)?S.cats:defaul
 function buildPool(cats,eras,mode){
   cats=sanitizeCats(cats);eras=sanitizeEras(eras);mode=sanitizeMode(mode===undefined?selectedMode():mode);var pool=[];
   DATA.songs.forEach(function(x){
-    if(!cats[x.b]||x.b==="jay"||x.id===TEST_SONG_ID||!eras[eraOf(x.y)]||(mode==="easy"&&!isEasyId(x.id)))return;
+    if(!cats[x.b]||x.b==="jay"||x.id===TEST_SONG_ID||!eraAllowed(x.b,x.y,eras)||(mode==="easy"&&!isEasyId(x.id)))return;
     pool.push({uid:x.id+"-1",id:x.id,songId:x.id,clipNo:1,t:x.t,a:x.a,y:x.y,b:x.b,src:"yt",v:x.v,s:x.s});
     pool.push({uid:x.id+"-2",id:x.id,songId:x.id,clipNo:2,t:x.t,a:x.a,y:x.y,b:x.b,src:"yt",v:x.v,s:x.s2});
   });
@@ -466,7 +468,7 @@ function makeDistractors(c,count,exclude){
   (exclude||[]).forEach(function(id){excluded[id]=1;});
   var sel=selectedCats(),selEras=selectedEras(),selMode=selectedMode();
   var cand=DATA.songs.filter(function(x){
-    return sel[x.b]&&selEras[eraOf(x.y)]&&(selMode!=="easy"||isEasyId(x.id))&&x.id!==c.id&&baseTitle(x.t)!==baseTitle(c.t)&&!excluded[x.id];
+    return sel[x.b]&&eraAllowed(x.b,x.y,selEras)&&(selMode!=="easy"||isEasyId(x.id))&&x.id!==c.id&&baseTitle(x.t)!==baseTitle(c.t)&&!excluded[x.id];
   });
   function take(list,limit){
     for(var i=0;i<list.length&&picks.length<count&&limit>0;i++){
@@ -1025,7 +1027,7 @@ function renderEras(){
   $("era-who").textContent=isHost?"（房主揀）":"（房主設定）";
   ERAS.forEach(function(e){
     var b=$("era-"+e.k);if(!b)return;
-    var n=DATA.songs.filter(function(x){return cats[x.b]&&eraOf(x.y)===e.k&&(sanitizeMode(S.mode)!=="easy"||isEasyId(x.id));}).length;
+    var n=DATA.songs.filter(function(x){return cats[x.b]&&x.b!=="clm"&&eraOf(x.y)===e.k&&(sanitizeMode(S.mode)!=="easy"||isEasyId(x.id));}).length;
     b.querySelector(".n").textContent=n+"首";
     b.classList.toggle("off",!eras[e.k]);
     b.disabled=!isHost;
